@@ -1,0 +1,551 @@
+{
+  "info": {
+    "name": "Starlight Stays & Resorts - SOA API Collection",
+    "description": "End-to-end automated Postman test collection for S004 / PS004 Multi-Property Hospitality Reservation System. All requests route through the Spring Cloud API Gateway on port 8080.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "authToken",
+      "value": ""
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "currentUserId",
+      "value": ""
+    },
+    {
+      "key": "testPropertyId",
+      "value": "1"
+    },
+    {
+      "key": "testRoomTypeId",
+      "value": "1"
+    },
+    {
+      "key": "testRoomId",
+      "value": "1"
+    },
+    {
+      "key": "activeBookingId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Authentication & Users",
+      "item": [
+        {
+          "name": "Admin Login (Get Admin JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Admin token received\", function () {",
+                  "    pm.expect(jsonData.token).to.be.a('string');",
+                  "    pm.collectionVariables.set(\"adminToken\", jsonData.token);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usernameOrEmail\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Register Guest User",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Status code is 201\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "pm.test(\"User created with ID\", function () {",
+                  "    pm.expect(jsonData.id).to.be.a('number');",
+                  "    pm.collectionVariables.set(\"currentUserId\", jsonData.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"guest_{{$randomInt}}\",\n  \"email\": \"guest_{{$randomInt}}@starlightstays.com\",\n  \"password\": \"password123\",\n  \"fullName\": \"Postman Guest User\",\n  \"phone\": \"+1-555-0188\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/register",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "register"]
+            }
+          }
+        },
+        {
+          "name": "Guest Login (Get Guest JWT)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Guest token captured\", function () {",
+                  "    pm.expect(jsonData.token).to.be.a('string');",
+                  "    pm.collectionVariables.set(\"authToken\", jsonData.token);",
+                  "    pm.collectionVariables.set(\"currentUserId\", jsonData.user.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"usernameOrEmail\": \"guest\",\n  \"password\": \"guest123\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "auth", "login"]
+            }
+          }
+        },
+        {
+          "name": "Get Current User Profile (/api/users/me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "users", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Property & Room Management",
+      "item": [
+        {
+          "name": "Get All Properties",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Returns properties list\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(jsonData).to.be.an('array');",
+                  "    if (jsonData.length > 0) {",
+                  "        pm.collectionVariables.set(\"testPropertyId\", jsonData[0].id);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/properties",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "properties"]
+            }
+          }
+        },
+        {
+          "name": "Get Property By ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/properties/{{testPropertyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "properties", "{{testPropertyId}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Room Types by Property",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Returns room types\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(jsonData).to.be.an('array');",
+                  "    if (jsonData.length > 0) {",
+                  "        pm.collectionVariables.set(\"testRoomTypeId\", jsonData[0].id);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/room-types?propertyId={{testPropertyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "room-types"],
+              "query": [
+                {
+                  "key": "propertyId",
+                  "value": "{{testPropertyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Physical Rooms by Property",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Returns physical rooms\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(jsonData).to.be.an('array');",
+                  "    if (jsonData.length > 0) {",
+                  "        pm.collectionVariables.set(\"testRoomId\", jsonData[0].id);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/rooms?propertyId={{testPropertyId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "rooms"],
+              "query": [
+                {
+                  "key": "propertyId",
+                  "value": "{{testPropertyId}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Property (Admin Role Required)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{adminToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Starlight Key West Resort\",\n  \"code\": \"SL-KEYWEST-{{$randomInt}}\",\n  \"description\": \"Tropical oceanfront resort in historic Key West\",\n  \"address\": \"100 Ocean Drive\",\n  \"city\": \"Key West\",\n  \"state\": \"FL\",\n  \"country\": \"United States\",\n  \"contactEmail\": \"keywest@starlightstays.com\",\n  \"contactPhone\": \"+1-305-555-0100\",\n  \"active\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/properties",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "properties"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Availability & Reservations",
+      "item": [
+        {
+          "name": "Check Room Availability (Date Range)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Available rooms returned\", function () {",
+                  "    pm.expect(jsonData).to.be.an('array');",
+                  "    if (jsonData.length > 0) {",
+                  "        pm.collectionVariables.set(\"testRoomId\", jsonData[0].roomId);",
+                  "        pm.collectionVariables.set(\"testRoomTypeId\", jsonData[0].roomTypeId);",
+                  "    }",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/availability?propertyId={{testPropertyId}}&checkInDate=2026-11-01&checkOutDate=2026-11-06",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "availability"],
+              "query": [
+                {
+                  "key": "propertyId",
+                  "value": "{{testPropertyId}}"
+                },
+                {
+                  "key": "checkInDate",
+                  "value": "2026-11-01"
+                },
+                {
+                  "key": "checkOutDate",
+                  "value": "2026-11-06"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Reservation (Book Room)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Booking created successfully (201)\", function () {",
+                  "    pm.response.to.have.status(201);",
+                  "    pm.expect(jsonData.status).to.eql(\"CONFIRMED\");",
+                  "    pm.collectionVariables.set(\"activeBookingId\", jsonData.id);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{currentUserId}},\n  \"propertyId\": {{testPropertyId}},\n  \"roomTypeId\": {{testRoomTypeId}},\n  \"roomId\": {{testRoomId}},\n  \"checkInDate\": \"2026-11-01\",\n  \"checkOutDate\": \"2026-11-06\",\n  \"guestName\": \"Jane Traveler\",\n  \"guestEmail\": \"jane.traveler@example.com\",\n  \"guestPhone\": \"+1-555-0123\",\n  \"numberOfGuests\": 2\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings"]
+            }
+          }
+        },
+        {
+          "name": "Double Booking Prevention Test (Expect 409 Conflict)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Correctly rejected with 409 Conflict\", function () {",
+                  "    pm.response.to.have.status(409);",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": {{currentUserId}},\n  \"propertyId\": {{testPropertyId}},\n  \"roomTypeId\": {{testRoomTypeId}},\n  \"roomId\": {{testRoomId}},\n  \"checkInDate\": \"2026-11-03\",\n  \"checkOutDate\": \"2026-11-05\",\n  \"guestName\": \"Overlapping Guest\",\n  \"guestEmail\": \"overlap@example.com\",\n  \"numberOfGuests\": 1\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings"]
+            }
+          }
+        },
+        {
+          "name": "Get User Reservations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/user/{{currentUserId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings", "user", "{{currentUserId}}"]
+            }
+          }
+        },
+        {
+          "name": "Cancel Reservation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Reservation cancelled successfully\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(jsonData.status).to.eql(\"CANCELLED\");",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{authToken}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/bookings/{{activeBookingId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "bookings", "{{activeBookingId}}", "cancel"]
+            }
+          }
+        },
+        {
+          "name": "Verify Room Availability Restored After Cancellation",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var jsonData = pm.response.json();",
+                  "pm.test(\"Status code is 200\", function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});",
+                  "pm.test(\"Cancelled room is available again\", function () {",
+                  "    var found = jsonData.some(function(r) { return r.roomId == pm.collectionVariables.get(\"testRoomId\"); });",
+                  "    pm.expect(found).to.be.true;",
+                  "});"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/availability?propertyId={{testPropertyId}}&checkInDate=2026-11-01&checkOutDate=2026-11-06",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "availability"],
+              "query": [
+                {
+                  "key": "propertyId",
+                  "value": "{{testPropertyId}}"
+                },
+                {
+                  "key": "checkInDate",
+                  "value": "2026-11-01"
+                },
+                {
+                  "key": "checkOutDate",
+                  "value": "2026-11-06"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

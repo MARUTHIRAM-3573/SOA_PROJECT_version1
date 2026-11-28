@@ -1,0 +1,73 @@
+# =============================================================================
+# Root .gitignore - Multi-Property Hospitality Reservation & Management System
+# Starlight Stays & Resorts (SOA S004 / PS004)
+# =============================================================================
+
+# Operating System Files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+
+# IDEs and Editors
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/*
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+*.sublime-project
+*.sublime-workspace
+.project
+.classpath
+.settings/
+.springBeans
+
+# Java / Maven Builds
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Node / React Frontend
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Environment & Sensitive Credentials (NEVER COMMIT)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+application-secrets.yml
+application-secrets.properties
+*.pem
+*.key
+*.p12
+
+# Database & Testing
+*.sqlite
+*.db
+postman_environment_local.json
+backend.zip
+backend.zip
+backend.zip
