@@ -29,6 +29,8 @@ export function LoginPage() {
     }
   };
 
+  const showDemoAccounts = import.meta.env.DEV;
+
   const fillDemoUser = (user, pass) => {
     setUsernameOrEmail(user);
     setPassword(pass);
@@ -116,32 +118,34 @@ export function LoginPage() {
           </button>
         </form>
 
-        {/* Quick Demo Credentials */}
-        <div style={{ marginTop: '28px', paddingTop: '20px', borderTop: '1px solid #334155' }}>
-          <div style={{ color: '#94a3b8', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '10px', textAlign: 'center', fontWeight: 700 }}>
-            Quick Demo Accounts (Pre-Seeded)
+        {/* Quick Demo Credentials (Local Development Only) */}
+        {showDemoAccounts && (
+          <div style={{ marginTop: '28px', paddingTop: '20px', borderTop: '1px solid #334155' }}>
+            <div style={{ color: '#94a3b8', fontSize: '0.78rem', textTransform: 'uppercase', letterSpacing: '0.5px', marginBottom: '10px', textAlign: 'center', fontWeight: 700 }}>
+              Quick Demo Accounts (Pre-Seeded)
+            </div>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
+              <button
+                type="button"
+                onClick={() => fillDemoUser('guest', 'guest123')}
+                style={{ padding: '8px', backgroundColor: '#064e3b', color: '#6ee7b7', border: '1px solid #059669', borderRadius: '6px', fontSize: '0.78rem', cursor: 'pointer', fontWeight: 600 }}>
+                👤 Guest
+              </button>
+              <button
+                type="button"
+                onClick={() => fillDemoUser('staff', 'staff123')}
+                style={{ padding: '8px', backgroundColor: '#1e3a8a', color: '#93c5fd', border: '1px solid #2563eb', borderRadius: '6px', fontSize: '0.78rem', cursor: 'pointer', fontWeight: 600 }}>
+                🏨 Staff
+              </button>
+              <button
+                type="button"
+                onClick={() => fillDemoUser('admin', 'admin123')}
+                style={{ padding: '8px', backgroundColor: '#4c1d95', color: '#c4b5fd', border: '1px solid #7c3aed', borderRadius: '6px', fontSize: '0.78rem', cursor: 'pointer', fontWeight: 600 }}>
+                👑 Admin
+              </button>
+            </div>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '8px' }}>
-            <button
-              type="button"
-              onClick={() => fillDemoUser('guest', 'guest123')}
-              style={{ padding: '8px', backgroundColor: '#064e3b', color: '#6ee7b7', border: '1px solid #059669', borderRadius: '6px', fontSize: '0.78rem', cursor: 'pointer', fontWeight: 600 }}>
-              👤 Guest
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemoUser('staff', 'staff123')}
-              style={{ padding: '8px', backgroundColor: '#1e3a8a', color: '#93c5fd', border: '1px solid #2563eb', borderRadius: '6px', fontSize: '0.78rem', cursor: 'pointer', fontWeight: 600 }}>
-              🏨 Staff
-            </button>
-            <button
-              type="button"
-              onClick={() => fillDemoUser('admin', 'admin123')}
-              style={{ padding: '8px', backgroundColor: '#4c1d95', color: '#c4b5fd', border: '1px solid #7c3aed', borderRadius: '6px', fontSize: '0.78rem', cursor: 'pointer', fontWeight: 600 }}>
-              👑 Admin
-            </button>
-          </div>
-        </div>
+        )}
 
         <div style={{ textAlign: 'center', marginTop: '24px', color: '#94a3b8', fontSize: '0.88rem' }}>
           Don't have an account?{' '}

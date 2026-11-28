@@ -3,7 +3,8 @@
 // Architectural Rule: The frontend communicates ONLY through the API Gateway (Port 8080)
 // =============================================================================
 
-const API_BASE_URL = import.meta.env.VITE_API_GATEWAY_URL || 'http://localhost:8080';
+const rawGatewayUrl = import.meta.env.VITE_API_GATEWAY_URL;
+const API_BASE_URL = (rawGatewayUrl || (import.meta.env.DEV ? 'http://localhost:8080' : '')).replace(/\/+$/, '');
 
 async function request(endpoint, options = {}) {
   const token = localStorage.getItem('starlight_jwt_token');
