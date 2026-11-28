@@ -71,3 +71,7 @@ postman_environment_local.json
 backend.zip
 backend.zip
 backend.zip
+node_modules/
+dist/
+target/
+*.zip

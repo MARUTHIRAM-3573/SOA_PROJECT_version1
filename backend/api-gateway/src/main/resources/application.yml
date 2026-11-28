@@ -1,0 +1,97 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # Route 1: User Service - Authentication & Registration
+        - id: auth-route
+          uri: lb://user-service
+          predicates:
+            - Path=/api/auth/**
+
+        # Route 2: User Service - User Profiles & Staff Listing
+        - id: user-route
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+
+        # Route 3: Room Service - Properties
+        - id: property-route
+          uri: lb://room-service
+          predicates:
+            - Path=/api/properties/**
+
+        # Route 4: Room Service - Room Types
+        - id: room-type-route
+          uri: lb://room-service
+          predicates:
+            - Path=/api/room-types/**
+
+        # Route 5: Room Service - Physical Rooms
+        - id: room-route
+          uri: lb://room-service
+          predicates:
+            - Path=/api/rooms/**
+
+        # Route 6: Booking Service - Bookings & Reservations
+        - id: booking-route
+          uri: lb://booking-service
+          predicates:
+            - Path=/api/bookings/**
+
+        # Route 7: Booking Service - Dynamic Availability
+        - id: availability-route
+          uri: lb://booking-service
+          predicates:
+            - Path=/api/availability/**
+
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:5173"
+              - "http://127.0.0.1:5173"
+              - "http://localhost:3000"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
+
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 10s
+
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+jwt:
+  secret: ${JWT_SECRET:StarlightStaysSecretKeyForJWTSigningUniversityProject2026SecureKey!}
+
+gateway:
+  internal:
+    secret: ${GATEWAY_INTERNAL_SECRET:StarlightInternalGatewayTrustToken2026Secure!}
+
